@@ -45,6 +45,12 @@ table reuses the same pair of summaries at 40%, 50%, and 60%.
 
 ## Original synthetic study
 
+[original-study.zip](original-study.zip) contains the simulation source, tests, figure scripts, and seven frozen reference tables. The runner unpacks any missing inputs before executing the original workflow. To inspect all the inputs or run individual modules directly, unpack the archive first.
+
+~~~sh
+python -m zipfile -e original-study.zip .
+~~~
+
 Use Python 3.12 in a virtual environment. From the repository root, run:
 
 ```text

@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT/'results'
@@ -43,7 +44,23 @@ def compare_table(expected, actual, count):
     print(f'{actual.name}: matched {rows} rows', flush=True)
 
 
+def unpack_original_study():
+    with ZipFile(ROOT / 'original-study.zip') as archive:
+        for member in archive.namelist():
+            relative = Path(member)
+            if relative.is_absolute() or len(relative.parts) != 2 or '..' in relative.parts:
+                raise ValueError(f'Invalid original-study archive path: {member}')
+            folder, _ = relative.parts
+            required_suffix = {'src': '.py', 'scripts': '.py', 'tests': '.py', 'reference': '.csv'}
+            if relative.suffix != required_suffix.get(folder):
+                raise ValueError(f'Unexpected original-study archive member: {member}')
+            destination = ROOT / relative
+            if not destination.exists():
+                archive.extract(member, path=ROOT)
+
+
 def main():
+    unpack_original_study()
     env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1',
                MKL_NUM_THREADS='1', MPLBACKEND='Agg',
                DISCORDANCE_THRESHOLD_OUTPUT=str(RESULTS/'thresholds'))
